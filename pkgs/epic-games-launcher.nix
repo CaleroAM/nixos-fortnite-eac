@@ -1,4 +1,4 @@
-# Epic Games Launcher (Linux beta 0.129.0) wrapped in buildFHSEnv for NixOS
+# Epic Games Launcher (Linux beta 0.130.0) wrapped in buildFHSEnv for NixOS
 # with 64-bit + 32-bit Proton/Wine/Vulkan libraries, WebKitGTK TLS support,
 # elevated file descriptor limit (ulimit -n), and optional Optimus GPU routing.
 {
@@ -15,11 +15,11 @@
 }:
 
 let
-  version = "0.129.0+gd00e274";
+  version = "0.130.0+ge0f031e";
 
   eglDeb = fetchurl {
     url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb";
-    sha256 = "0f9164308891362aafa37fd6f0e1b9a71623ce8a781bcc875a51a24c82744729";
+    hash = "sha256-ilimo/owJikImMHfAaNKUYNTMN2gSjExcMs0e9DrxkY=";
   };
 
   eglUnpacked = stdenvNoCC.mkDerivation {
@@ -52,6 +52,8 @@ let
         export __VK_LAYER_NV_optimus="''${__VK_LAYER_NV_optimus:-NVIDIA_only}"
         export __GL_SHADER_DISK_CACHE=1
         export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
+        export __GL_SHADER_DISK_CACHE_SIZE=4294967296
+        export VKD3D_DISABLE_EXTENSIONS=VK_NV_raw_access_chains
       ''
     else if gpuMode == "nvidia" then
       ''
@@ -59,6 +61,8 @@ let
         export VK_ICD_FILENAMES="$VK_DRIVER_FILES"
         export __GL_SHADER_DISK_CACHE=1
         export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
+        export __GL_SHADER_DISK_CACHE_SIZE=4294967296
+        export VKD3D_DISABLE_EXTENSIONS=VK_NV_raw_access_chains
       ''
     else
       "";

@@ -22,7 +22,7 @@ Cuando Epic Games lanzó la beta de Fortnite en Linux, solo listó distros como 
 ### Diferencia frente a `samos667/eacnix`
 [samos667/eacnix](https://github.com/samos667/eacnix) usa kernels firmados de Fedora/Bazzite. **`nixos-fortnite-eac`** usa **Ubuntu 24.04 HWE 7.0 (`7.0.0-44-generic`)** de Canonical con ventajas específicas para **NVIDIA / NVIDIA Optimus (laptops híbridas) + Hyprland/Wayland**:
 - Incluye los módulos **`nvidia-580-open` (`580.196.07`) pre-firmados (PKCS#7) por Canonical** emparejados con el userspace exacto `580.196.07` en NixOS (cero DKMS ni MOKs locales).
-- Empaqueta **`EpicGamesLauncher` (`0.129.0`) en `buildFHSEnv`** ya parcheado contra todos los problemas reales en NixOS/Hyprland/Optimus (`GIO_EXTRA_MODULES` TLS, EGL Mesa hardware en iGPU para la UI + Vulkan exclusivo en NVIDIA `VK_DRIVER_FILES` para Fortnite, `ulimit -n 524288`, `ntsync`).
+- Empaqueta **`EpicGamesLauncher` (`0.130.0`) en `buildFHSEnv`** ya parcheado contra todos los problemas reales en NixOS/Hyprland/Optimus (`GIO_EXTRA_MODULES` TLS, EGL Mesa hardware en iGPU para la UI + Vulkan exclusivo en NVIDIA `VK_DRIVER_FILES` para Fortnite, `ulimit -n 524288`, caché NVIDIA de 4 GB, `VKD3D_DISABLE_EXTENSIONS=VK_NV_raw_access_chains`, `ntsync`).
 - También soporta GPUs **AMD** e **Intel** (usando `amdgpu`/`i915` firmados dentro del kernel de Canonical).
 
 ---
@@ -48,6 +48,14 @@ Revisa el ejemplo completo de `flake.nix` en [README.md](./README.md#quick-start
 3. Ejecuta `sudo nixos-rebuild switch --flake .#<host>`.
 4. Reinicia → activa **Secure Boot** en BIOS → elige **`NixOS - (fortnite-eac)`** en GRUB.
 5. Verifica con `nixos-eac-check` y lanza `EpicGamesLauncher`.
+
+---
+
+## Consejos de rendimiento y estabilidad
+
+- **No cierres `EpicGamesLauncher` mientras juegas** (déjalo en otro workspace): si lo cierras se cae el servicio local `EOSH` (`localhost:36783`) y Fortnite reintenta la conexión cada pocos segundos causando congelamientos periódicos de `~600 ms`.
+- **Activa *Pre-download Streamed Assets*** en el Epic Games Launcher (`Fortnite` → `⋯` → **Opciones**) para evitar descargas de texturas/skins y tirones de disco en medio de la partida.
+- **Evita `direct_scanout` en laptops híbridas NVIDIA Optimus + Wayland** (p. ej. `render.direct_scanout = 0` en Hyprland): activarlo con XWayland + modificadores de buffer de NVIDIA provoca glitches visuales (`Unsupported modifier, resource creation failed`).
 
 ---
 

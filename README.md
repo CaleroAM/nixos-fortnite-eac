@@ -161,6 +161,13 @@ To return to your normal NixOS kernel (`6.x` + custom out-of-tree modules), disa
 | Fortnite crashes on `Intel D3D12` (Optimus laptops) | `vkd3d-proton` picks Intel Vulkan ICD over discrete NVIDIA | Pins `VK_DRIVER_FILES` / `VK_ICD_FILENAMES` strictly to 64/32-bit `nvidia_icd.json` |
 | EAC rejects connection (`User 1000 not found`) | Missing `/var/lib/easyanticheat_eos/authorizedusers/<UID>` | Managed declaratively via `systemd.tmpfiles.rules` |
 | Recursive `SIGSEGV` in `ntdll.so` (`save_context`) entering lobby | NixOS default soft `ulimit -n` is `1024` + `ntsync` unloaded | Raises `ulimit -n 524288` in wrapper and loads Canonical-signed `ntsync` |
+| Periodic ~600 ms freezes / shader eviction on NVIDIA | Default 1 GB shader cache cap + `VK_NV_raw_access_chains` in `vkd3d-proton` | Sets `__GL_SHADER_DISK_CACHE_SIZE=4294967296` (4 GB) and `VKD3D_DISABLE_EXTENSIONS=VK_NV_raw_access_chains` |
+
+### Runtime Tips for Stutter-Free Gameplay
+
+- **Keep `EpicGamesLauncher` open while playing** (e.g., on another workspace): closing it drops the local `EOSH` endpoint (`localhost:36783`), causing Fortnite to retry every few seconds and trigger periodic `~600 ms` stalls.
+- **Enable *Pre-download Streamed Assets*** in Epic Games Launcher (`Fortnite` → `⋯` → **Options**) to avoid mid-match texture/cosmetic downloads and disk I/O hitches.
+- **Keep `direct_scanout` disabled on hybrid NVIDIA Optimus + Wayland** (e.g., `render.direct_scanout = 0` on Hyprland): enabling direct scanout with XWayland + NVIDIA tiled buffer modifiers causes visual glitches (`Unsupported modifier, resource creation failed`).
 
 ---
 
